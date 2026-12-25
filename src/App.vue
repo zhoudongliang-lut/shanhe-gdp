@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import RegionPicker from "./components/RegionPicker.vue";
 import MapView from "./components/MapView.vue";
 import Compare from "./components/Compare.vue";
 import Legend from "./components/Legend.vue";
@@ -14,7 +15,6 @@ import {
   group,
   provs,
   sub,
-  cities,
   current,
   labels,
   db,
@@ -90,21 +90,8 @@ onMounted(() => {
     </div>
     <div class="flex filters">
       <div class="controls">
-        <select
-          aria-label="选择省份"
-          id="province"
-          :value="p"
-          @change="go(($event.target as HTMLSelectElement).value)"
-        >
-          <option value="">全国</option>
-          <option v-for="i in provs" :key="i" :value="i">{{ names[i] }}</option>
-        </select>
-        <select v-if="sub" aria-label="选择城市" id="city" v-model="c">
-          <option value="">全部城市</option>
-          <option v-for="i in cities(p)" :key="i" :value="i">
-            {{ names[i] }}
-          </option>
-        </select>
+        <RegionPicker mode="province" />
+        <RegionPicker v-if="sub" :key="p" mode="city" />
         <Metric id="metrics" />
       </div>
       <div class="controls">

@@ -10,12 +10,35 @@ import {
   ListboxContent,
   ListboxItem,
 } from "reka-ui";
-import { add, group, names, provs } from "../model";
+import { add, group, names, provs, go, p, c, cities, section } from "../model";
 import index from "../regions.generated.json";
 
+const props = withDefaults(
+  defineProps<{ mode?: "province" | "city" | "add" }>(),
+  { mode: "add" },
+);
+const comparing = computed(() => props.mode === "add");
+const local = computed(() => props.mode === "city");
+const title = computed(() =>
+  local.value
+    ? "选择城市"
+    : comparing.value
+      ? "添加对比地区"
+      : "选择省份或城市",
+);
+const trigger = computed(() =>
+  local.value
+    ? names[c.value] || "全部城市"
+    : comparing.value
+      ? full.value
+        ? "已选满 5 个"
+        : "＋ 添加省市"
+      : names[p.value] || "全国",
+);
+const selected = (id: string) => comparing.value && group.value.includes(id);
 const open = ref(false),
   query = ref("");
-const full = computed(() => group.value.length >= 5);
+const full = computed(() => comparing.value && group.value.length >= 5);
 watch(open, () => (query.value = ""));
 const keys: Record<string, string[]> = index;
 const ids = Object.keys(keys);
@@ -28,7 +51,15 @@ const term = computed(() =>
 );
 const matches = computed(() => {
   const q = term.value;
-  if (!q) return provs;
+  const reset = local.value ? "全部城市" : "全国";
+  const options = local.value ? cities(p.value) : ids;
+  if (!q)
+    return comparing.value ? provs : ["00", ...(local.value ? options : provs)];
+  if (
+    !comparing.value &&
+    (reset.includes(q) || (!local.value && ["quanguo", "qg"].includes(q)))
+  )
+    return ["00"];
   function rank(id: string) {
     const variants = [names[id], ...keys[id]];
     if (variants.includes(q)) return 0;
@@ -46,31 +77,38 @@ const matches = computed(() => {
     }
     return 4;
   }
-  return ids
+  return options
     .map((id) => ({ id, score: rank(id) }))
     .filter((x) => x.score < 4)
     .sort((a, b) => a.score - b.score)
     .map((x) => x.id);
 });
 function choose(id: unknown) {
-  if (typeof id !== "string" || full.value || group.value.includes(id)) return;
+  if (typeof id !== "string" || full.value || selected(id)) return;
   open.value = false;
-  add(id);
+  if (comparing.value) add(id);
+  else {
+    section.value = "atlas";
+    go(id === "00" ? (local.value ? p.value : "") : id);
+  }
 }
 </script>
 <template>
   <PopoverRoot v-model:open="open">
-    <PopoverTrigger id="add" :disabled="full"
-      >{{ full ? "已选满 5 个" : "＋ 添加省市" }}
-      <span aria-hidden="true">⌄</span></PopoverTrigger
+    <PopoverTrigger
+      :id="mode"
+      class="region-trigger"
+      :aria-label="title + ' · ' + trigger"
+      :disabled="full"
+      >{{ trigger }} <span aria-hidden="true">⌄</span></PopoverTrigger
     >
     <PopoverPortal>
       <PopoverContent
         class="picker"
-        align="end"
+        :align="comparing ? 'end' : 'start'"
         :side-offset="7"
         :collision-padding="12"
-        aria-label="添加对比地区"
+        :aria-label="title"
       >
         <ListboxRoot highlight-on-hover @update:model-value="choose">
           <div class="search">
@@ -90,7 +128,11 @@ function choose(id: unknown) {
               v-model="query"
               auto-focus
               aria-label="搜索省市"
-              placeholder="搜省市、拼音或首字母"
+              :placeholder="
+                local
+                  ? '搜' + names[p] + '城市、拼音或首字母'
+                  : '搜省市、拼音或首字母'
+              "
               autocomplete="off"
               :spellcheck="false"
             />
@@ -99,7 +141,11 @@ function choose(id: unknown) {
             {{
               term
                 ? matches.length + " 个匹配地区"
-                : "省级地区 · 输入省名可查看下辖城市"
+                : local
+                  ? names[p] + " · " + cities(p).length + " 个地级地区"
+                  : comparing
+                    ? "省级地区 · 输入省名可查看下辖城市"
+                    : "全国范围 · 可直接搜索城市"
             }}
           </div>
           <ListboxContent class="results" aria-label="可选省市">
@@ -107,20 +153,26 @@ function choose(id: unknown) {
               v-for="id in matches"
               :key="id"
               :value="id"
-              :disabled="group.includes(id)"
+              :disabled="selected(id)"
               class="result"
             >
-              <span>{{ names[id] }}</span
+              <span>{{ local && id === "00" ? "全部城市" : names[id] }}</span
               ><small>{{
-                group.includes(id)
-                  ? "已添加"
-                  : id.length === 6
-                    ? names[id.slice(0, 2)]
-                    : "省级"
+                id === "00"
+                  ? "返回"
+                  : selected(id)
+                    ? "已添加"
+                    : id.length === 6
+                      ? names[id.slice(0, 2)]
+                      : "省级"
               }}</small>
             </ListboxItem>
             <div v-if="!matches.length" class="empty">
-              没有找到该地区，试试「苏州」或「sz」
+              {{
+                local
+                  ? "本省未找到该城市，可在左侧搜索全国"
+                  : "没有找到该地区，试试「苏州」或「sz」"
+              }}
             </div>
           </ListboxContent>
         </ListboxRoot>
@@ -129,14 +181,14 @@ function choose(id: unknown) {
   </PopoverRoot>
 </template>
 <style scoped>
-#add span {
+.region-trigger span {
   margin-left: 6px;
 }
-#add:disabled {
+.region-trigger:disabled {
   cursor: default;
   color: #637982;
 }
-#add[data-state="open"] {
+.region-trigger[data-state="open"] {
   border-color: #147866;
   color: #086453;
 }
