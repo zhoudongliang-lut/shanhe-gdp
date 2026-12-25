@@ -1,4 +1,4 @@
-import { computed, ref, watchEffect } from "vue";
+import { nextTick, computed, ref, watchEffect } from "vue";
 import data from "./snapshot.json";
 import meta from "./meta.json";
 type Row = [number | null, number | null, string, string, string];
@@ -20,7 +20,11 @@ export const y = ref(
   c = ref(""),
   labels = ref(innerWidth > 640),
   trend = ref(hash.get("view") === "trend"),
-  section = ref(hash.get("section") === "compare" ? "compare" : "atlas");
+  section = ref(
+    ["compare", "growth", "race", "balance", "matrix", "report"].find(
+      (v) => v === hash.get("section"),
+    ) || "atlas",
+  );
 export const group = ref(
   [
     ...new Set(
@@ -43,7 +47,10 @@ if (p.value && cities(p.value).includes(hash.get("c") || ""))
   c.value = hash.get("c")!;
 export function jump(id: string) {
   section.value = id;
-  document.getElementById(id)?.scrollIntoView();
+  nextTick(() => {
+    if (id === "compare") document.getElementById(id)?.scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  });
 }
 export function add(i: string) {
   if (!i) return;

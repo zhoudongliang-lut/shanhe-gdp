@@ -564,3 +564,119 @@ dialog::backdrop {
 .south {
   position: relative;
 }
+header nav {
+  gap: 4px;
+  margin-left: 8px;
+}
+header nav a,
+header nav a:first-child {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+header nav a.chosen,
+header nav a:hover {
+  color: #075b50;
+  background: #e5f3ee;
+}
+.solid,
+.solid:hover {
+  background: #0b6759;
+  color: white;
+  border-color: #0b6759;
+}
+.clock {
+  margin: 0 0 14px;
+  background: white;
+  padding: 9px 14px;
+  border: 1px solid #dae4e6;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.clock input {
+  flex: 1;
+  min-width: 35px;
+  cursor: pointer;
+}
+.clock select {
+  border: none;
+}
+.note {
+  font-size: 13px;
+  color: #526c76;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.panel-scroll {
+  overflow: auto;
+  max-height: 520px;
+}
+.panel-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.panel-scroll tr:hover {
+  background: #f1faf8;
+}
+.link {
+  padding: 0;
+  border: 0;
+  color: #086958;
+  font-weight: 600;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+.kpis div {
+  border-radius: 12px;
+  background: #f1f7f6;
+  padding: 12px;
+  font-size: 13px;
+}
+.kpis b {
+  display: block;
+  font-size: 20px;
+  margin-top: 5px;
+}
+@media (max-width: 1150px) {
+  header .wrap.flex {
+    height: auto;
+    padding: 10px 0;
+    gap: 6px;
+  }
+  header nav {
+    order: 3;
+    width: 100%;
+    overflow: auto;
+    margin: 0;
+  }
+  header nav a,
+  header nav a:first-child {
+    padding: 7px 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 640px) {
+  .clock {
+    padding: 6px;
+    gap: 4px;
+  }
+  .clock button,
+  .clock select {
+    font-size: 13px;
+  }
+  .clock input {
+    width: 50px;
+  }
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kpis b {
+    font-size: 17px;
+  }
+}

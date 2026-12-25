@@ -41,3 +41,14 @@ npm run preview
 ## 许可与致谢
 
 项目代码采用 [MIT](LICENSE)。统计资料与 [DataV GeoAtlas](https://datav.aliyun.com/portal/school/atlas/area_selector) 地图边界不在代码许可范围内，权利归原提供方。地图为统计可视化示意，非标准地图。第三方软件遵循各自许可证。
+
+## 经济探索
+
+- [地图时光机](https://zhoudongliang-lut.github.io/shanhe-gdp/) 支持拖动年份和三档速度播放。
+- [增长地图](https://zhoudongliang-lut.github.io/shanhe-gdp/#section=growth) 使用末年值除以基期值再减一，展示现价累计变化，不代表实际经济增速。
+- [动态排行](https://zhoudongliang-lut.github.io/shanhe-gdp/#section=race) 固定每个指标五年均有数据的省级或城市样本，展示前 12 名和完整表格。视频由支持 MediaRecorder 的浏览器录制，导出时请保持页面可见。
+- [均衡度](https://zhoudongliang-lut.github.io/shanhe-gdp/#section=balance) 对省内有数据的地级地区等权计算人均 GDP 总体标准差与均值之比。受缺失样本影响，不衡量居民收入差距。
+- [城市四象限](https://zhoudongliang-lut.github.io/shanhe-gdp/#section=matrix) 用当年双指标齐全样本的总量中位数和全国人均值分区，气泡按两项指标反推的人口规模绘制。
+- [城市体检](https://zhoudongliang-lut.github.io/shanhe-gdp/#section=report&p=33&c=330100) 在浏览器内生成 1080 × 1440 PNG。年度排名按当年有效值，可比排名按五年完整样本。相似城市按两项相对差距的最大值升序选取。
+
+城市样本包含 333 个地级地区和 4 个直辖市。星号标注估算或预计，数据来源与版本见站内说明。所有计算、图片和视频导出均在本地浏览器完成。

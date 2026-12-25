@@ -51,12 +51,16 @@ const term = computed(() =>
 );
 const matches = computed(() => {
   const q = term.value;
-  const reset = local.value ? "全部城市" : "全国";
+  const cityPage = ["matrix", "report"].includes(section.value);
+  const reset = local.value ? (cityPage ? "省会或首府" : "全部城市") : "全国";
   const options = local.value ? cities(p.value) : ids;
   if (!q)
-    return comparing.value ? provs : ["00", ...(local.value ? options : provs)];
+    return comparing.value || (cityPage && !local.value)
+      ? provs
+      : ["00", ...(local.value ? options : provs)];
   if (
     !comparing.value &&
+    !cityPage &&
     (reset.includes(q) || (!local.value && ["quanguo", "qg"].includes(q)))
   )
     return ["00"];
@@ -88,7 +92,7 @@ function choose(id: unknown) {
   open.value = false;
   if (comparing.value) add(id);
   else {
-    section.value = "atlas";
+    if (section.value === "compare") section.value = "atlas";
     go(id === "00" ? (local.value ? p.value : "") : id);
   }
 }
@@ -100,8 +104,17 @@ function choose(id: unknown) {
       class="region-trigger"
       :aria-label="title + ' · ' + trigger"
       :disabled="full"
-      >{{ trigger }} <span aria-hidden="true">⌄</span></PopoverTrigger
-    >
+      >{{ trigger }}
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+        <path
+          d="M3 5.5 8 10.5 13 5.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        /></svg
+    ></PopoverTrigger>
     <PopoverPortal>
       <PopoverContent
         class="picker"
@@ -156,7 +169,13 @@ function choose(id: unknown) {
               :disabled="selected(id)"
               class="result"
             >
-              <span>{{ local && id === "00" ? "全部城市" : names[id] }}</span
+              <span>{{
+                local && id === "00"
+                  ? ["matrix", "report"].includes(section)
+                    ? "省会或首府"
+                    : "全部城市"
+                  : names[id]
+              }}</span
               ><small>{{
                 id === "00"
                   ? "返回"
@@ -181,8 +200,18 @@ function choose(id: unknown) {
   </PopoverRoot>
 </template>
 <style scoped>
-.region-trigger span {
-  margin-left: 6px;
+.region-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.region-trigger svg {
+  display: block;
+  flex: none;
+}
+.region-trigger[data-state="open"] svg {
+  transform: rotate(180deg);
 }
 .region-trigger:disabled {
   cursor: default;

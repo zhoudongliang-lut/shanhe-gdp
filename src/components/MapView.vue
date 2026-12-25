@@ -15,7 +15,15 @@ import {
   delta,
   labels as showNumbers,
 } from "../model";
-const props = defineProps<{ id: string; focus: string; small?: boolean }>();
+const props = defineProps<{
+  id: string;
+  focus: string;
+  small?: boolean;
+  overlay?: Record<
+    string,
+    { value: number | null; color: string; text: string; tip: string }
+  >;
+}>();
 const emit = defineEmits<{ select: [id: string] }>();
 const ready = ref(""),
   error = ref(false);
@@ -42,6 +50,8 @@ const { el, instance } = useChart((chart) => {
 });
 function tooltip({ name: i }: { name: string }) {
   if (!names[i]) return "";
+  if (props.overlay)
+    return names[i] + "\n" + (props.overlay[i]?.tip || "无可比数据");
   const [g, h, n] = db[i]?.[y.value] || [];
   return [
     names[i] + " · " + years[y.value] + " 年",
@@ -69,9 +79,14 @@ function paint(
       muted = focus.length === 6 && !selected && small;
     return {
       name: i,
-      value: val(i),
+      value: props.overlay ? props.overlay[i]?.value : val(i),
       itemStyle: {
-        areaColor: i === "jd" ? "#638697" : shade(i, small || cityScale),
+        areaColor:
+          i === "jd"
+            ? "#638697"
+            : props.overlay
+              ? props.overlay[i]?.color || "#d7dfe4"
+              : shade(i, small || cityScale),
         opacity: muted ? 0.38 : 1,
         borderWidth: selected ? 2.6 : i === "jd" ? 0 : 0.8,
         borderColor: selected ? "#102b39" : "white",
@@ -116,6 +131,13 @@ function paint(
             textBorderWidth: 3,
             textBorderColor: "#fffffff0",
             formatter: ({ name: i }: { name: string }) => {
+              if (props.overlay)
+                return (
+                  (names[i] || "") +
+                  (labels && props.overlay[i]
+                    ? "\n" + props.overlay[i].text
+                    : "")
+                );
               const v = val(i);
               return (
                 (names[i] || "") +
