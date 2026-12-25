@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RegionPicker from "./RegionPicker.vue";
 import { ref } from "vue";
 import MapView from "./MapView.vue";
 import Trend from "./Trend.vue";
@@ -8,9 +9,7 @@ import {
   group,
   go,
   jump,
-  add,
   download,
-  provs,
   names,
   years,
   y,
@@ -31,11 +30,6 @@ const revision = ref(0);
 function detail(i: string) {
   go(i);
   jump("atlas");
-}
-function select(e: Event) {
-  const el = e.target as HTMLSelectElement;
-  add(el.value);
-  el.value = "";
 }
 function weights(i: string) {
   const list = cities(i),
@@ -61,23 +55,7 @@ function weights(i: string) {
     <div class="flex">
       <h2>地区对比 <small>2021 – 2025</small></h2>
       <div class="controls">
-        <select id="add" aria-label="添加对比地区" @change="select">
-          <option value="">＋ 添加省市</option>
-          <optgroup label="省级">
-            <option v-for="i in provs" :key="i" :value="i">
-              {{ names[i] }}
-            </option>
-          </optgroup>
-          <optgroup
-            v-for="i in provs.filter((id) => cities(id).length)"
-            :key="i"
-            :label="names[i]"
-          >
-            <option v-for="j in cities(i)" :key="j" :value="j">
-              {{ names[j] }}
-            </option>
-          </optgroup>
-        </select>
+        <RegionPicker />
         <button
           @click="
             revision++;

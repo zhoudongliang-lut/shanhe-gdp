@@ -3,3 +3,4 @@ dist/
 src/snapshot.json
 .env*
 .DS_Store
+src/regions.generated.json
